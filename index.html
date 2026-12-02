@@ -1223,7 +1223,7 @@ const CONFIG = {
   // Lien d'invitation au groupe WhatsApp (format https://chat.whatsapp.com/XXXX). Vide = bouton masqué.
   groupeWhatsApp: "https://chat.whatsapp.com/GlNop60WYKPIC3IjJ0pWAi",
 
-  format: "",         // "En ligne", "Présentiel" ou "Hybride"
+  format: "100 % en ligne", // ex. "100 % en ligne", "Présentiel" ou "Hybride"
   lieu: "",           // uniquement si présentiel/hybride, ex. "Conakry, Kaloum"
   dateDebut: "",      // format AAAA-MM-JJ, ex. "2027-01-12"
   dateFin: "",        // format AAAA-MM-JJ
@@ -1240,8 +1240,8 @@ const CONFIG = {
   tauxFCFA: 570,      // 1 $ = 570 FCFA → « ≈ X FCFA » arrondi à la centaine supérieure (si "fcfa" est vide dans l'offre)
   // Fin des prix de lancement (compte à rebours au-dessus des offres).
   // Après cette date : les prix barrés deviennent les prix normaux et le mot « lancement » disparaît. Vide = pas de compte à rebours.
-  dateFinLancement: "2027-01-23T23:59:59Z",
-  placesMax: 30,      // affiche « Session limitée à 30 places » (vide = masqué)
+  dateFinLancement: "", // ex. "2027-01-23T23:59:59Z" pour un compte à rebours. Vide = prix de lancement sans date limite
+  placesMax: "Places limitées", // un nombre (ex. 30 → « Session limitée à 30 places ») ou un texte. Vide = masqué
 
   // Les 3 offres. inclus : "excel", "pq", "bi", "claude" — bonus : identifiants de CONFIG.bonus
   // prix = prix de lancement, prixBarre = prix normal. fcfa = équivalent saisi à la main (prioritaire sur le calcul).
@@ -1446,6 +1446,8 @@ const fcfa = o => {
   if (!filled(CONFIG.tauxFCFA)) return null;
   return Math.ceil(prixActuel(o) * Number(CONFIG.tauxFCFA) / 100) * 100;
 };
+// Texte des places : un nombre donne « Session limitée à N places », sinon le texte tel quel
+const placesTxt = () => /^\d+$/.test(String(CONFIG.placesMax).trim()) ? `Session limitée à ${CONFIG.placesMax} places` : String(CONFIG.placesMax);
 const featured = () => OFFRES.find(o => o.miseEnAvant) || OFFRES[OFFRES.length - 1];
 const minPrix = () => Math.min(...OFFRES.map(prixActuel));
 // Calcul « Excel seul + Power BI seul » vs Parcours
@@ -1764,7 +1766,7 @@ function lignesOffre(o) {
 
 function renderTarif() {
   const launch = launchActive();
-  $("#tarifLead").textContent = filled(CONFIG.placesMax) ? `Session limitée à ${CONFIG.placesMax} places · Inscription et paiement sur WhatsApp` : "Inscription et paiement sur WhatsApp";
+  $("#tarifLead").textContent = filled(CONFIG.placesMax) ? `${placesTxt()} · Formation 100 % en ligne · Inscription sur WhatsApp` : "Inscription et paiement sur WhatsApp";
   const clock = svgI(ICONS.clock);
   $("#offers").innerHTML = OFFRES.map(o => {
     const feat = !!o.miseEnAvant;
@@ -1812,7 +1814,7 @@ function renderTarif() {
   else if (filled(CONFIG.dateDebut)) d.push([ICONS.calendar, "Début", fmtDate(CONFIG.dateDebut)]);
   if (filled(CONFIG.rythme)) d.push([ICONS.repeat, "Rythme", CONFIG.rythme]);
   if (filled(CONFIG.paiement)) d.push([ICONS.wallet, "Paiement", CONFIG.paiement]);
-  if (filled(CONFIG.placesMax)) d.push([ICONS.users, "Places", `Session limitée à ${CONFIG.placesMax} places`]);
+  if (filled(CONFIG.placesMax)) d.push([ICONS.users, "Places", placesTxt()]);
   $("#infosBox").hidden = !d.length;
   $("#details").innerHTML = d.map(([i, t, v]) => `<div>${svgI(i)}<dt>${t}</dt><dd>${esc(v)}</dd></div>`).join("");
 }
@@ -1889,7 +1891,7 @@ function renderContacts() {
 }
 
 function renderSticky() {
-  $("#stickySmall").textContent = filled(CONFIG.placesMax) ? `Session limitée à ${CONFIG.placesMax} places` : "Formation Data Analyst";
+  $("#stickySmall").textContent = filled(CONFIG.placesMax) ? placesTxt() : "Formation Data Analyst";
   if (OFFRES.length) $("#stickyMain").textContent = `À partir de ${money(minPrix())}`;
 }
 
