@@ -3,3 +3,6 @@
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# Affiches marketing (pas publiées sur le site)
+affiches/
